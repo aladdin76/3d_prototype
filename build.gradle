@@ -1,0 +1,62 @@
+plugins {
+    id 'java'
+    id 'war'
+    id 'org.springframework.boot' version '3.4.1'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.example'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    // JSP
+    providedRuntime 'org.apache.tomcat.embed:tomcat-embed-jasper'
+    implementation   'jakarta.servlet.jsp.jstl:jakarta.servlet.jsp.jstl-api'
+    implementation   'org.glassfish.web:jakarta.servlet.jsp.jstl'
+
+    // bootRun / WAR 외부 톰캣 모두 지원
+    providedRuntime 'org.springframework.boot:spring-boot-starter-tomcat'
+
+    annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+}
+
+tasks.named('bootWar') {
+    archiveFileName = 'map3d.war'
+}
+
+// bootRun 시 src/main/webapp 의 JSP 가 인식되도록 함
+tasks.named('bootRun') {
+    sourceResources sourceSets.main
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+// 합성 XYZ 타일 생성. 오프라인 데모용.
+//   ./gradlew generateSampleTiles
+//   ./gradlew generateSampleTiles -Pout=D:/tiles/sample -Pzoom=7
+tasks.register('generateSampleTiles', JavaExec) {
+    group = 'application'
+    description = 'Generate synthetic XYZ tiles for offline testing'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.example.map.tools.SampleTileGenerator'
+    args = [
+            (project.findProperty('out')  ?: 'C:/tiles/sample'),
+            (project.findProperty('zoom') ?: '6')
+    ]
+}

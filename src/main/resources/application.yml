@@ -1,0 +1,84 @@
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  mvc:
+    view:
+      prefix: /WEB-INF/views/
+      suffix: .jsp
+  web:
+    resources:
+      static-locations: classpath:/static/
+      cache:
+        period: 86400  # 1day. lib/cesium 등 정적 자산 캐시
+
+map:
+  assets:
+    # true:  OL/Cesium/jQuery/ol-cesium 을 CDN 에서 로드 (개발 편의)
+    # false: 모두 /lib/ 하위 정적 파일에서 로드 (폐쇄망 배포)
+    cdn-mode: true
+  # 공개 베이스맵. API 키 불필요. 폐쇄망에서는 enabled=false 로 끄면 됨.
+  public:
+    enabled: true
+    sources:
+      - id: osm
+        label: "OSM Standard"
+        url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        min-zoom: 0
+        max-zoom: 19
+        attributions: "© OpenStreetMap contributors"
+      - id: carto_light
+        label: "Carto Positron (light)"
+        url: "https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png"
+        min-zoom: 0
+        max-zoom: 20
+        attributions: "© OpenStreetMap, © CARTO"
+      - id: carto_dark
+        label: "Carto Dark Matter"
+        url: "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png"
+        min-zoom: 0
+        max-zoom: 20
+        attributions: "© OpenStreetMap, © CARTO"
+      - id: opentopo
+        label: "OpenTopoMap"
+        url: "https://a.tile.opentopomap.org/{z}/{x}/{y}.png"
+        min-zoom: 0
+        max-zoom: 17
+        attributions: "© OpenTopoMap (CC-BY-SA)"
+      - id: esri_imagery
+        label: "Esri World Imagery (위성)"
+        url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+        min-zoom: 0
+        max-zoom: 19
+        attributions: "Tiles © Esri"
+  vworld:
+    enabled: true
+    base-url: https://api.vworld.kr/req/wmts/1.0.0
+    api-key: ""                            # 비어있으면 UI 셀렉터에서 자동 제외됨
+    domain: "http://localhost:8080"        # 키 발급 시 등록한 도메인
+    # 사용 가능 layer: Base | Satellite | Hybrid | gray | midnight
+    # ext        : png  | jpeg      | png    | png  | png
+  local:
+    enabled: true
+    # 자체 항공영상 XYZ 타일 루트.  구조: {base-dir}/{layer}/{z}/{x}/{y}.{ext}
+    base-dir: "C:/tiles"
+    # 디스크에 저장된 layer 목록 (UI 셀렉터에 노출됨)
+    layers:
+      # 합성 샘플 (./gradlew generateSampleTiles 로 생성)
+      - name: sample
+        ext: png
+        min-zoom: 0
+        max-zoom: 6
+      # 실제 항공영상이 들어오면 아래처럼 추가:
+      # - name: ortho2024
+      #   ext: png
+      #   min-zoom: 0
+      #   max-zoom: 21
+
+logging:
+  level:
+    com.example.map: INFO
